@@ -3,6 +3,7 @@ package com.alden.logmonitoringapp.exception;
 // turns exceptions into clean json instead of stack traces
 // https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-exceptionhandler.html
 
+import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.http.HttpStatus;
@@ -61,6 +62,13 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> handleUnreadableBody(HttpMessageNotReadableException ex) {
         ApiError body = new ApiError(HttpStatus.BAD_REQUEST.value(), "Bad Request", "Malformed or unreadable request body");
         return ResponseEntity.badRequest().body(body);
+    }
+
+    // path matches no controller and no static file. the catch-all below was turning it into a 500
+    @ExceptionHandler(NoResourceFoundException.class)
+    public ResponseEntity<ApiError> handleNoResource(NoResourceFoundException ex) {
+        ApiError body = new ApiError(HttpStatus.NOT_FOUND.value(), "Not Found", "Resource not found");
+        return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
     }
 
     // anything unexpected. log server side, return a generic message so internals don't leak

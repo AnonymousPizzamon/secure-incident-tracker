@@ -126,6 +126,17 @@ class AuthApiTest {
                 .jsonPath("$.email").isEqualTo(username + "@example.com");
     }
 
+    @Test
+    void unknownPath_withValidToken_returnsNotFound() throws Exception {
+        String username = uniqueName();
+        register(username, username + "@example.com", "password123");
+        String token = login(username, "password123");
+        restTestClient.get().uri("/no-such-path")
+                .header("Authorization", "Bearer " + token)
+                .exchange()
+                .expectStatus().isNotFound();
+    }
+
     // unique per call so tests don't collide with each other or rows already in db
     private String uniqueName() {
         return "user_" + UUID.randomUUID().toString().substring(0, 8);
