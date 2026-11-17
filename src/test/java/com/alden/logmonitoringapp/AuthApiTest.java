@@ -137,6 +137,30 @@ class AuthApiTest {
                 .expectStatus().isNotFound();
     }
 
+    @Test
+    void health_withoutToken_isUp() throws Exception {
+        restTestClient.get().uri("/actuator/health")
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.status").isEqualTo("UP")
+                // show-details defaults to never, anonymous callers get status only
+                .jsonPath("$.components").doesNotExist();
+    }
+
+    @Test
+    void otherActuatorEndpoints_areNotExposed() throws Exception {
+        String username = uniqueName();
+        register(username, username + "@example.com", "password123");
+        String token = login(username, "password123");
+        // only health is exposed over http by default, a valid token changes nothing
+        // https://docs.spring.io/spring-boot/reference/actuator/endpoints.html#actuator.endpoints.exposing
+        restTestClient.get().uri("/actuator/env")
+                .header("Authorization", "Bearer " + token)
+                .exchange()
+                .expectStatus().isNotFound();
+    }
+
     // unique per call so tests don't collide with each other or rows already in db
     private String uniqueName() {
         return "user_" + UUID.randomUUID().toString().substring(0, 8);

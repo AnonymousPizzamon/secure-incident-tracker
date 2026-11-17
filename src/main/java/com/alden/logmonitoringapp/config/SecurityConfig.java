@@ -56,7 +56,9 @@ public class SecurityConfig {
 
             // define which endpoints are public and which require authentication.
             .authorizeHttpRequests(auth -> auth
-                .requestMatchers("/auth/register", "/auth/login", "/error" ).permitAll() // public endpoints
+                .requestMatchers("/auth/register", "/auth/login", "/error").permitAll() // public endpoints
+                // health probes from docker and the load balancer carry no token
+                .requestMatchers("/actuator/health").permitAll()
                 .anyRequest().authenticated()// everything else requires a valid token
             )
 
