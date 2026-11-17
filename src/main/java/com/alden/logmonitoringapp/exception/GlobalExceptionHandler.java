@@ -3,6 +3,7 @@ package com.alden.logmonitoringapp.exception;
 // turns exceptions into clean json instead of stack traces
 // https://docs.spring.io/spring-framework/reference/web/webmvc/mvc-controller/ann-exceptionhandler.html
 
+import org.springframework.web.method.annotation.MethodArgumentTypeMismatchException;
 import org.springframework.web.servlet.resource.NoResourceFoundException;
 import org.springframework.http.converter.HttpMessageNotReadableException;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -69,6 +70,16 @@ public class GlobalExceptionHandler {
     public ResponseEntity<ApiError> handleNoResource(NoResourceFoundException ex) {
         ApiError body = new ApiError(HttpStatus.NOT_FOUND.value(), "Not Found", "Resource not found");
         return ResponseEntity.status(HttpStatus.NOT_FOUND).body(body);
+    }
+
+    // query param or path variable spring can't convert: unknown enum, date with no time, non numeric id.
+    // names the parameter only, the rejected value and the java type stay out of the response
+    // https://docs.spring.io/spring-framework/docs/current/javadoc-api/org/springframework/web/method/annotation/MethodArgumentTypeMismatchException.html
+    @ExceptionHandler(MethodArgumentTypeMismatchException.class)
+    public ResponseEntity<ApiError> handleTypeMismatch(MethodArgumentTypeMismatchException ex) {
+        ApiError body = new ApiError(HttpStatus.BAD_REQUEST.value(), "Bad Request",
+                "Invalid value for parameter '" + ex.getName() + "'");
+        return ResponseEntity.badRequest().body(body);
     }
 
     // anything unexpected. log server side, return a generic message so internals don't leak

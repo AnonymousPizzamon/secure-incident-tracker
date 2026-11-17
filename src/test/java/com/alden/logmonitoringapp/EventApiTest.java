@@ -133,6 +133,16 @@ class EventApiTest {
     }
 
     @Test
+    void getEvent_withNonNumericId_returnsBadRequest() throws Exception {
+        String token = registerAndLogin();
+        // abc can't convert to the Long id, so the controller is never called
+        restTestClient.get().uri("/events/abc").header("Authorization", "Bearer " + token)
+                .exchange()
+                .expectStatus().isBadRequest()
+                .expectBody().jsonPath("$.message").isEqualTo("Invalid value for parameter 'id'");
+    }
+
+    @Test
     void updateEvent_byOwner_succeeds() throws Exception {
         String token = registerAndLogin();
         long id = createEvent(token, eventFields("Before", "LOW"));  // starts UNRESOLVED by default
@@ -267,6 +277,30 @@ class EventApiTest {
                 .exchange()
                 .expectStatus().isOk()
                 .expectBody().jsonPath("$.page.totalElements").isEqualTo(2);
+    }
+
+    @Test
+    void filter_withUnknownSeverity_returnsBadRequest() throws Exception {
+        String token = registerAndLogin();
+        // query params are converted by spring, not jackson, so the unreadable-body handler never sees this
+        restTestClient.get().uri("/events?severity=URGENT").header("Authorization", "Bearer " + token)
+                .exchange()
+                .expectStatus().isBadRequest()
+                .expectBody()
+                .jsonPath("$.status").isEqualTo(400)
+                .jsonPath("$.error").isEqualTo("Bad Request")
+                // exact match, so the rejected value and the enum class name can't be in the message
+                .jsonPath("$.message").isEqualTo("Invalid value for parameter 'severity'");
+    }
+
+    @Test
+    void filter_withDateMissingTime_returnsBadRequest() throws Exception {
+        String token = registerAndLogin();
+        // startDate takes a full ISO date time, 2026-01-01T00:00:00
+        restTestClient.get().uri("/events?startDate=2026-01-01").header("Authorization", "Bearer " + token)
+                .exchange()
+                .expectStatus().isBadRequest()
+                .expectBody().jsonPath("$.message").isEqualTo("Invalid value for parameter 'startDate'");
     }
 
     @Test
