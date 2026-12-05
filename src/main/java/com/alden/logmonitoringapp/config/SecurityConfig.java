@@ -1,5 +1,6 @@
 package com.alden.logmonitoringapp.config;
 
+import org.springframework.http.HttpMethod;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.web.authentication.HttpStatusEntryPoint;
 import com.alden.logmonitoringapp.security.JwtAuthenticationFilter;
@@ -59,6 +60,11 @@ public class SecurityConfig {
                 .requestMatchers("/auth/register", "/auth/login", "/error").permitAll() // public endpoints
                 // health probes from docker and the load balancer carry no token
                 .requestMatchers("/actuator/health").permitAll()
+                // page loads carry no token. bundle files plus the routes SpaController forwards.
+                // the forward gets authorized again, which is why /index.html is listed too
+                // https://docs.spring.io/spring-security/reference/servlet/authorization/authorize-http-requests.html#_all_dispatches_are_authorized
+                .requestMatchers(HttpMethod.GET, "/", "/index.html", "/favicon.svg", "/assets/**",
+                        "/login", "/register", "/dashboard").permitAll()
                 .anyRequest().authenticated()// everything else requires a valid token
             )
 

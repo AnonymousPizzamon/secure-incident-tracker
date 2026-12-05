@@ -161,6 +161,14 @@ class AuthApiTest {
                 .expectStatus().isNotFound();
     }
 
+    @Test
+    void spaRoute_withoutToken_isNotRejected() throws Exception {
+        // browser refresh on the dashboard, no token sent with a page load
+        restTestClient.get().uri("/dashboard")
+                .exchange()
+                .expectStatus().isOk();
+    }
+
     // unique per call so tests don't collide with each other or rows already in db
     private String uniqueName() {
         return "user_" + UUID.randomUUID().toString().substring(0, 8);
