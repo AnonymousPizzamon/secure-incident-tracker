@@ -1,0 +1,12 @@
+# allowlist. nothing enters the build context unless named below
+# https://docs.docker.com/build/concepts/context/#dockerignore-files
+*
+!pom.xml
+!mvnw
+!.mvn
+!src
+!frontend
+
+# built inside the image, host copies would be stale or wrong platform
+frontend/node_modules
+frontend/dist
