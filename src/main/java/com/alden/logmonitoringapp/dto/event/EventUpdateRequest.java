@@ -14,6 +14,8 @@ public class EventUpdateRequest {
     @NotNull
     private Severity severity;
 
+    // no default like create has, PUT replaces the record so a missing status would overwrite the real one
+    @NotNull
     private IncidentStatus incidentStatus;
     private String sourceName;
     private String description;

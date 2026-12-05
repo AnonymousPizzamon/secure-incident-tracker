@@ -160,6 +160,28 @@ class EventApiTest {
     }
 
     @Test
+    void updateEvent_withoutIncidentStatus_returnsBadRequestAndLeavesItUnchanged() throws Exception {
+        String token = registerAndLogin();
+        long id = createEvent(token, eventFields("Before", "LOW", "RESOLVED"));
+
+        // PUT replaces the record, so a missing status is rejected instead of defaulted
+        restTestClient.put().uri("/events/" + id)
+                .header("Authorization", "Bearer " + token)
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(eventFields("After", "HIGH"))
+                .exchange()
+                .expectStatus().isBadRequest()
+                .expectBody().jsonPath("$.fieldErrors.incidentStatus").exists();
+
+        restTestClient.get().uri("/events/" + id).header("Authorization", "Bearer " + token)
+                .exchange()
+                .expectStatus().isOk()
+                .expectBody()
+                .jsonPath("$.title").isEqualTo("Before")
+                .jsonPath("$.incidentStatus").isEqualTo("RESOLVED");
+    }
+
+    @Test
     void updateEvent_byNonOwner_returnsNotFoundAndLeavesItUnchanged() throws Exception {
         String ownerToken = registerAndLogin();
         long id = createEvent(ownerToken, eventFields("original title", "LOW"));
@@ -168,7 +190,7 @@ class EventApiTest {
         restTestClient.put().uri("/events/" + id)
                 .header("Authorization", "Bearer " + otherToken)
                 .contentType(MediaType.APPLICATION_JSON)
-                .body(eventFields("attempted overwrite", "CRITICAL"))
+                .body(eventFields("attempted overwrite", "CRITICAL", "RESOLVED"))
                 .exchange()
                 .expectStatus().isNotFound();
 
