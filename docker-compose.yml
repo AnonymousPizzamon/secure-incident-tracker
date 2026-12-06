@@ -1,0 +1,46 @@
+# local stack, a stepping stone to the cluster in stage 5, not a deploy target
+# secrets come from .env (template in .env.example), compose refuses to start without them
+# shell env beats .env, so a machine-wide DB_PASSWORD or JWT_SECRET wins over the file
+# - db: postgres 18 with a named volume, no host port
+# - app: image built from the Dockerfile, ui and api on :8080
+
+services:
+  db:
+    image: postgres:18
+    environment:
+      POSTGRES_DB: app_db
+      POSTGRES_USER: app_user
+      POSTGRES_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+    # 18 moved its data to /var/lib/postgresql/18/docker, so the volume mounts the parent
+    volumes:
+      - db-data:/var/lib/postgresql
+    # no ports entry, only app reaches it over the compose network
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U app_user -d app_db"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  app:
+    build: .
+    ports:
+      - "8080:8080"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://db:5432/app_db
+      SPRING_DATASOURCE_USERNAME: app_user
+      DB_PASSWORD: ${DB_PASSWORD:?set DB_PASSWORD in .env}
+      JWT_SECRET: ${JWT_SECRET:?set JWT_SECRET in .env}
+    # a started container isn't a db accepting connections, wait for pg_isready
+    # https://docs.docker.com/reference/compose-file/workload-spec/#depends_on
+    depends_on:
+      db:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "curl", "-fsS", "http://localhost:8080/actuator/health"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 30s
+
+volumes:
+  db-data:
