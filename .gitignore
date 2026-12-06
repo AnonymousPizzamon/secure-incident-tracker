@@ -9,6 +9,7 @@ build/
 ### Secrets ###
 .env
 .env.*
+!.env.example
 *-secret.properties
 application-local.properties
 
