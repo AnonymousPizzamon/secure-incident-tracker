@@ -100,13 +100,41 @@ class AuthApiTest {
                 .contentType(MediaType.APPLICATION_JSON)
                 .body(Map.of("username", username, "password", "wrongpassword"))
                 .exchange()
-                .expectStatus().isUnauthorized();
+                .expectStatus().isUnauthorized()
+                .expectBody().jsonPath("$.message").isEqualTo("Invalid username or password");
+    }
+
+    @Test
+    void login_withUnknownUsername_returnsSameResponseAsWrongPassword() throws Exception {
+        // must match the wrong password case exactly, a different status or message
+        // would tell a caller which usernames exist
+        restTestClient.post().uri("/auth/login")
+                .contentType(MediaType.APPLICATION_JSON)
+                .body(Map.of("username", uniqueName(), "password", "password123"))
+                .exchange()
+                .expectStatus().isUnauthorized()
+                .expectBody().jsonPath("$.message").isEqualTo("Invalid username or password");
     }
 
     @Test
     void protectedRoute_withoutToken_isRejected() throws Exception {
         // SecurityConfig's entry point returns 401 for an unauthenticated request
         restTestClient.get().uri("/users/me")
+                .exchange()
+                .expectStatus().isUnauthorized();
+    }
+
+    @Test
+    void protectedRoute_withTamperedSignature_isRejected() throws Exception {
+        String username = uniqueName();
+        register(username, username + "@example.com", "password123");
+        String token = login(username, "password123");
+        // real header and payload, first signature char swapped. same change auth_scan.py makes
+        String[] parts = token.split("\\.");
+        String swapped = (parts[2].charAt(0) == 'B' ? "C" : "B") + parts[2].substring(1);
+        String tampered = parts[0] + "." + parts[1] + "." + swapped;
+        restTestClient.get().uri("/users/me")
+                .header("Authorization", "Bearer " + tampered)
                 .exchange()
                 .expectStatus().isUnauthorized();
     }
