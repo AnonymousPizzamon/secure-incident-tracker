@@ -17,10 +17,17 @@ application-local.properties
 HELP.md
 Notes
 process_and_notes.md
-docs/
+# docs/ stays private except the files the README cites
+docs/*
+!docs/img/
+docs/img/*
+!docs/img/scanner-before-403.png
+!docs/img/scanner-401.png
+!docs/img/securityconfig-401.png
+!docs/archive/
+docs/archive/*
+!docs/archive/stage-5-aws-ecs.md
 
-### Not ready to publish yet ###
-/README.md
 
 
 
