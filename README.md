@@ -7,9 +7,7 @@ created it, and no other account can read, change, or delete it.
 The backend is a Spring Boot REST API on PostgreSQL with JWT authentication. The frontend is two
 React pages, there to show the API working.
 
-<!-- TODO capture docs/img/dashboard.png, then uncomment
 ![Dashboard showing stats, the event form, filters, and the event table](docs/img/dashboard.png)
--->
 
 ## What it does
 
@@ -19,9 +17,7 @@ React pages, there to show the API working.
 - stats for the account: total, count by severity, count by status, most recent event
 - every query is limited to the logged in user's own records
 
-<!-- TODO record docs/img/demo.gif, then uncomment
 ![Logging in, creating an event, filtering, editing, and deleting](docs/img/demo.gif)
--->
 
 ## Stack
 

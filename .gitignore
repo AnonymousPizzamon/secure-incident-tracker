@@ -24,6 +24,8 @@ docs/img/*
 !docs/img/scanner-before-403.png
 !docs/img/scanner-401.png
 !docs/img/securityconfig-401.png
+!docs/img/dashboard.png
+!docs/img/demo.gif
 !docs/archive/
 docs/archive/*
 !docs/archive/stage-5-aws-ecs.md
