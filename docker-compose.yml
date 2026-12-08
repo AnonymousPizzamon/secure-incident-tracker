@@ -1,4 +1,4 @@
-# local stack, a stepping stone to the cluster in stage 5, not a deploy target
+# the deployment: app and postgres on one machine
 # secrets come from .env (template in .env.example), compose refuses to start without them
 # shell env beats .env, so a machine-wide DB_PASSWORD or JWT_SECRET wins over the file
 # - db: postgres 18 with a named volume, no host port
