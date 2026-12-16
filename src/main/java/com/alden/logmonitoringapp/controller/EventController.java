@@ -45,6 +45,7 @@ public class EventController {
     // GET /events. all filters optional, owner scoped, paged
     // @DateTimeFormat parses ISO datetimes like 2026-06-01T00:00:00
     // @PageableDefault sets newest first, 20 per page when no paging params are sent
+    // client ?sort= replaces the default, EventService checks it against the allowlist
     @GetMapping
     public Page<EventResponse> list(
             @RequestParam(required = false) Severity severity,

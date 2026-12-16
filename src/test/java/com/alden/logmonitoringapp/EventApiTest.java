@@ -326,6 +326,25 @@ class EventApiTest {
     }
 
     @Test
+    void sort_withUnknownField_returnsBadRequest() throws Exception {
+        String token = registerAndLogin();
+        // was a 500, hibernate couldn't resolve e.bogus in the order by
+        restTestClient.get().uri("/events?sort=bogus").header("Authorization", "Bearer " + token)
+                .exchange()
+                .expectStatus().isBadRequest()
+                .expectBody().jsonPath("$.message").isEqualTo("Invalid value for parameter 'sort'");
+    }
+
+    @Test
+    void sort_byJoinedUserField_returnsBadRequest() throws Exception {
+        String token = registerAndLogin();
+        // valid path through the user join, so it returned 200 before the allowlist
+        restTestClient.get().uri("/events?sort=user.passwordHash").header("Authorization", "Bearer " + token)
+                .exchange()
+                .expectStatus().isBadRequest();
+    }
+
+    @Test
     void stats_countOnlyOwnEvents() throws Exception {
         String token = registerAndLogin();
         createEvent(token, eventFields("one", "HIGH", "UNRESOLVED"));

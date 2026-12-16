@@ -28,6 +28,7 @@ public interface EventRepository extends JpaRepository<Event, Long> {
     // owner is always applied so results can never cross users
     // @Param names the jpql bind variables so they match by name not position
     // cast on the dates: postgres cannot infer a param type from ":x IS NULL" alone, so we tell it timestamp
+    // pageable's sort gets appended as order by, so its fields are allowlisted in EventService first
     @Query("SELECT e FROM Event e WHERE e.user = :owner "
             + "AND (:severity IS NULL OR e.severity = :severity) "
             + "AND (:status IS NULL OR e.incidentStatus = :status) "

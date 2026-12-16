@@ -1,6 +1,9 @@
 package com.alden.logmonitoringapp.service;
 
 // https://docs.spring.io/spring-framework/reference/data-access/transaction/declarative/annotations.html
+import com.alden.logmonitoringapp.exception.BadRequestException;
+import org.springframework.data.domain.Sort;
+import java.util.Set;
 import java.util.EnumMap;
 import java.util.Map;
 import java.time.LocalDateTime;
@@ -20,6 +23,12 @@ import org.springframework.stereotype.Service;
 
 @Service
 public class EventService {
+
+    // spring passes the client's sort field through unchecked, so only these can reach order by.
+    // severity and status left out, stored as strings they'd sort alphabetically
+    // timeCreated has to stay, the controller's default sort goes through this check too
+    // https://docs.spring.io/spring-data/commons/reference/repositories/core-extensions.html#core.web.basic.paging-and-sorting
+    private static final Set<String> SORTABLE_FIELDS = Set.of("timeCreated", "eventTimestamp", "title", "sourceName");
 
     private final EventRepository eventRepository;
 
@@ -61,6 +70,13 @@ public class EventService {
     // owner-scoped filtered page. .map converts each Event to a dto and keeps the paging metadata
     public Page<EventResponse> search(User owner, Severity severity, IncidentStatus status,
             String sourceName, LocalDateTime startDate, LocalDateTime endDate, Pageable pageable) {
+        // checked before the query runs. an unknown field fails inside hibernate as a 500
+        for (Sort.Order order : pageable.getSort()) {
+            if (!SORTABLE_FIELDS.contains(order.getProperty())) {
+                // names the parameter only, rejected value stays out of the response like the other 400s
+                throw new BadRequestException("Invalid value for parameter 'sort'");
+            }
+        }
         return eventRepository.search(owner, severity, status, sourceName, startDate, endDate, pageable)
                 .map(this::toResponse);
     }
