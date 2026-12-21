@@ -1,4 +1,6 @@
-# Secure Event Dashboard
+# Secure Incident Tracker
+
+[![CI](https://github.com/AnonymousPizzamon/secure-incident-tracker/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/AnonymousPizzamon/secure-incident-tracker/actions/workflows/ci.yml)
 
 A small incident tracker. Users register, log in, and keep a list of security events, each with a
 severity, a status, a source, and the time it happened. Every event belongs to the account that

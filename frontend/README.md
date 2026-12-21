@@ -1,6 +1,6 @@
 # Frontend
 
-Vite + React + TypeScript UI for the Secure Event Dashboard. Two pages only: an auth page
+Vite + React + TypeScript UI for the Secure Incident Tracker. Two pages only: an auth page
 (login/register toggle) and a dashboard page behind a `ProtectedRoute` wrapper that checks
 for the JWT in localStorage and redirects to `/login` when absent.
 
