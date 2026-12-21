@@ -161,7 +161,8 @@ creation and `PUT` doesn't take it.
 |---|---|
 | `severity`, `incidentStatus`, `sourceName` | the exact value |
 | `startDate`, `endDate` | `eventTimestamp` inside the range, both ends included. ISO date time, `2026-11-01T00:00:00` |
-| `page`, `size`, `sort` | paging. Pages start at 0, 20 per page and newest first by default |
+| `page`, `size` | paging. Pages start at 0, 20 per page |
+| `sort` | `timeCreated`, `eventTimestamp`, `title`, or `sourceName`, with `,asc` or `,desc`. Newest first by default, any other field is a 400 |
 
 The events come back in `content`, next to a `page` object:
 
@@ -197,7 +198,7 @@ Errors share one shape. `fieldErrors` is only there for validation failures.
 
 | Status | When |
 |---|---|
-| 400 | validation failed, the body couldn't be parsed, or a query or path value has the wrong type |
+| 400 | validation failed, the body couldn't be parsed, a query or path value has the wrong type, or `sort` names a field that isn't allowed |
 | 401 | missing or invalid token, or a failed login. From a protected route it has no body |
 | 404 | the event doesn't exist or belongs to someone else |
 | 409 | username or email already taken |
@@ -226,8 +227,7 @@ still in the files, next to the thing each one explains: the filter chain in `Se
 `UserDetailsService`, the exception handler and the javadoc for each exception it maps, the
 repository query methods, the transaction annotations, open-entity-manager-in-view in
 `application.properties`, the actuator endpoints in the tests. The frontend does the same against
-MDN, React Router and the Vite docs. Twenty-five documentation links in all, across the source,
-the tests, the config and the frontend.
+MDN, React Router and the Vite docs.
 
 Claude Code was part of that loop, mostly for shaping the file layout and the phase plan. What it
 produced I read, checked against the docs, and ran before committing. Some commits exist because
@@ -309,13 +309,15 @@ is rolled back afterwards.
 
 What they cover:
 
-- register, login, duplicate username, short password, wrong password
-- protected routes with and without a token
+- register, login, duplicate username, short password, and the same response for a wrong password
+  or an unknown username
+- protected routes with no token, a tampered signature, and a valid token
 - create, read, update, and delete as the owner
 - 404 for another user on read, update, and delete, with the record left unchanged
 - the severity filter, date range boundaries to the second, events with no timestamp
-- stats count only the caller's events
+- stats count only the caller's events, and a deleted event drops out of them
 - malformed JSON, unknown enum values, a date with no time, and a non numeric id return 400
+- a sort field outside the allowlist returns 400, including a path into the joined user
 - an update with no `incidentStatus` returns 400 and leaves the record unchanged
 - unknown paths return 404
 - the dashboard route loads without a token, the api behind it still needs one
