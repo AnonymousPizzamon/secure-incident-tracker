@@ -2,7 +2,7 @@
 
 # Stage 5, AWS ECS Fargate (rejected)
 
-Not the deployment target. The next stage is local Kubernetes instead.
+Not the deployment target. The project ships with Docker Compose.
 
 Rejected 2026-11-25, two reasons:
 

@@ -353,6 +353,5 @@ Working: the API, the dashboard, the test suite, the CI workflow, the health end
 Docker setup. Spring Boot serves the built frontend from a multi-stage image, so the UI and the
 API run in one container at one URL, and Docker Compose runs it next to PostgreSQL.
 
-Not deployed, by choice. An AWS version was priced and dropped for a project whose default
-state is torn down; the numbers are in `docs/archive/stage-5-aws-ecs.md`. Local Kubernetes is the
-next step.
+Not deployed to a cloud, by choice. An AWS version was priced and dropped for a project whose
+default state is torn down; the numbers are in `docs/archive/stage-5-aws-ecs.md`.

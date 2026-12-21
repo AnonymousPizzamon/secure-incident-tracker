@@ -18,7 +18,7 @@ forgeries were rejected and normal login still works.
 run:
 ```
 python auth_scan.py
-python auth_scan.py --base-url http://<public-ip>:8080
+python auth_scan.py --base-url http://<host>:8080
 ```
 
 standard library only, nothing to install. the expired token check needs the server's own

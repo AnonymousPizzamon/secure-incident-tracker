@@ -13,7 +13,7 @@
 #
 # start the app first then:
 #   python auth_scan.py
-#   python auth_scan.py --base-url http://<public-ip>:8080
+#   python auth_scan.py --base-url http://<host>:8080
 
 import argparse
 import base64
